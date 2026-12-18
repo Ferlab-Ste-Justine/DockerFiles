@@ -1,0 +1,26 @@
+name: Build and Publish Terracd Ferlab Image on Semver Tag
+
+on:
+  push:
+    tags:
+      - 'terracd-ferlab-v*'
+
+jobs:
+  publish:
+    name: Publish Image
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v2
+
+      - name: Extract Version Tag
+        id: version
+        run: echo "VERSION=${GITHUB_REF#refs/tags/terracd-ferlab-v}" >> $GITHUB_ENV
+
+      - name: Publish Terracd Ferlab Image
+        uses: Ferlab-Ste-Justine/action-push-image@v2
+        with:
+          username: ${{ secrets.FERLAB_DOCKER_HUB_USER }}
+          password: ${{ secrets.FERLAB_DOCKER_HUB_TOKEN }}
+          image: ferlabcrsj/terracd-ferlab
+          tag_format: "${{ env.VERSION }}"
+          dockerfile: "terracd-ferlab/Dockerfile"
